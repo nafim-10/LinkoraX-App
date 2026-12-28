@@ -15,6 +15,15 @@ jobs:
         with:
           gradle-version: '8.7'
       - run: unzip -o LinkoraX.zip -d project
+      - name: Use new index.html and set version
+        run: |
+          F=project/app/src/main/assets/index.html
+          if [ -f index.html ]; then
+            cp index.html $F
+            sed -i 's/function downloadJSON(name,obj){/&if(window.AndroidApp){AndroidApp.save(name,JSON.stringify(obj,null,2));return;}/' $F
+          fi
+          N=$((GITHUB_RUN_NUMBER + 10))
+          sed -i "s/versionCode .*/versionCode $N/; s/versionName .*/versionName '1.$N'/" project/app/build.gradle
       - run: gradle -p project assembleDebug
       - uses: actions/upload-artifact@v4
         with:
