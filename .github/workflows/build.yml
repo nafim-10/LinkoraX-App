@@ -2,6 +2,8 @@ name: Build APK
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,7 +27,10 @@ jobs:
           N=$((GITHUB_RUN_NUMBER + 10))
           sed -i "s/versionCode .*/versionCode $N/; s/versionName .*/versionName '1.$N'/" project/app/build.gradle
       - run: gradle -p project assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: LinkoraX-apk
-          path: project/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish APK to Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          N=$((GITHUB_RUN_NUMBER + 10))
+          cp project/app/build/outputs/apk/debug/app-debug.apk LinkoraX-1.$N.apk
+          gh release create "v1.$N-$GITHUB_RUN_ATTEMPT" LinkoraX-1.$N.apk --title "LinkoraX 1.$N" --notes "Download the APK below and install it."
